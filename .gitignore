@@ -1,0 +1,5 @@
+# 上线只带这几样：index.html、manifest.webmanifest、sw.js、图标。
+# 过程稿、安全扫描的临时目录一律不进仓库。
+design-demos/
+.mimosa/
+*.local.json
