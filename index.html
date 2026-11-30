@@ -163,7 +163,7 @@
   .plan span{color:var(--muted);text-align:right}
   .plan li.today{background:var(--accent-soft);margin:0 -10px;padding:10px;border-radius:10px;border-top-color:transparent}
 
-  /* 档案页 · 体测同步：加入 / 记一笔 / 最近记录 / 录入弹层。弹层挂在外壳里，盖住内容区和底部导航 */
+  /* 档案页 · 体测同步：加入 / 记录 / 最近记录 / 录入弹层。弹层挂在外壳里，盖住内容区和底部导航 */
   .join h3{font-size:var(--fs-18);font-weight:700}
   .join > p{margin-top:6px;font-size:var(--fs-14);color:var(--muted);line-height:1.55}
   .join-form{display:flex;gap:8px;margin-top:14px}
@@ -202,9 +202,9 @@
   .invite b{color:var(--ink);letter-spacing:.08em}
   .link-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;margin-right:-6px;border-radius:10px;font-size:var(--fs-13);font-weight:600;color:var(--ink)}
   .link-btn .i{width:16px;height:16px}
-  .sheet{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}   /* 四边写全，老浏览器不认 inset 简写 */
   .sheet[hidden]{display:none}
-  .sheet-mask{position:absolute;inset:0;background:rgba(28,28,30,.42);animation:sheet-fade var(--dur-enter) var(--ease) both}
+  .sheet-mask{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(28,28,30,.42);animation:sheet-fade var(--dur-enter) var(--ease) both}
   .sheet-panel{position:relative;width:100%;max-width:var(--app-max);padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 16px);border-radius:24px 24px 0 0;background:var(--surface);box-shadow:0 -8px 32px rgba(28,28,30,.14);animation:sheet-up var(--dur-enter) var(--ease) both}
   @keyframes sheet-fade{from{opacity:0}to{opacity:1}}
   @keyframes sheet-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
@@ -252,14 +252,14 @@
   .ph .ph-img{display:block;width:100%;aspect-ratio:3 / 4;object-fit:cover}
   .photo-grid.is-wide .ph-img{aspect-ratio:4 / 3}
   .ph > span{display:block;padding:6px 4px;background:var(--surface);font-size:var(--fs-12);font-weight:600;color:var(--muted);text-align:center}
-  .lb{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#0B0B0C;color:#fff}
+  .lb{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;flex-direction:column;background:#0B0B0C;color:#fff}
   .lb[hidden]{display:none}
   .lb-bar{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 6px) 6px 6px}
   .lb-bar b{flex:1;min-width:0;margin-left:6px;font-size:var(--fs-14);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lb-bar .icon-btn{margin-right:0;color:#fff}
   .lb-bar .icon-btn:active{background:rgba(255,255,255,.14)}
   .lb-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:zoom-in}
-  .lb-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-drag:none;will-change:transform}
+  .lb-stage img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-drag:none;will-change:transform}
   .lb-stage img.is-anim{transition:transform var(--dur-enter) var(--ease)}
   .lb-hint{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;font-size:var(--fs-12);color:rgba(255,255,255,.72)}
 
@@ -624,7 +624,7 @@
       <!-- 已加入 -->
       <div id="body-main" hidden>
         <div class="rec-bar">
-          <button type="button" class="btn-dark" id="body-add"><svg class="i" aria-hidden="true"><use href="#i-plus" xlink:href="#i-plus"/></svg>记一笔</button>
+          <button type="button" class="btn-dark" id="body-add"><svg class="i" aria-hidden="true"><use href="#i-plus" xlink:href="#i-plus"/></svg>记录</button>
           <p class="sync-line num" id="sync-line" role="status">已同步</p>
           <button type="button" class="icon-btn" id="sync-btn" aria-label="立即同步"><svg class="i" aria-hidden="true"><use href="#i-refresh" xlink:href="#i-refresh"/></svg></button>
         </div>
@@ -712,11 +712,11 @@
     <a class="tab" href="#record" data-tab="record"><svg class="i"><use href="#i-chart" xlink:href="#i-chart"/></svg>档案</a>
   </nav>
 
-  <!-- 录入弹层：记一笔 / 改一条 -->
+  <!-- 录入弹层：记录 / 改一条 -->
   <div class="sheet" id="body-sheet" hidden>
     <div class="sheet-mask" data-close></div>
     <form class="sheet-panel" id="body-form" role="dialog" aria-modal="true" aria-labelledby="body-title" novalidate>
-      <h3 id="body-title">记一笔</h3>
+      <h3 id="body-title">记录</h3>
       <label class="field"><span>日期</span><input type="date" id="body-date" required></label>
       <div class="field">
         <div class="unit-row">
@@ -796,6 +796,9 @@ var CLIENT = {
   // 以前的两条（11-26 96.0kg、11-29 93.6kg 含体脂率 30.8%、肌肉量 61.5kg）建账本时迁进去
   records: []
 };
+
+/* 版本号：显示在档案页页脚。以后老大说"页面不对"，先问他版本号，就知道他手机上是不是最新页面。改一版就加 1 */
+var APP_VER = '2026.11.30-4';
 
 /* 体测云同步：照搬「衣旺账本」——复用同一个 Supabase 项目，另建一本「体测账本」。
    账本 = 6 位邀请码 + 密钥，教练和学员各加入一次；每条记录带时间戳，后写覆盖，删除留墓碑。
@@ -1065,7 +1068,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
     function ring(x, y, r) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="var(--chart-dot)" stroke="var(--chart-dot-ring)" stroke-width="2.2"/>'; }
     if (!list.length) {
       var total = word === '体重' ? records.length : records.filter(function (r) { return r.waist != null; }).length;
-      box.innerHTML = '<p class="chart-empty">' + (total ? '这段时间还没有' + word + '记录' + (chartRange === '30' ? '，切到「全部」看看' : '') + '。' : '还没有' + word + '记录，点「记一笔」开始。') + '</p>';
+      box.innerHTML = '<p class="chart-empty">' + (total ? '这段时间还没有' + word + '记录' + (chartRange === '30' ? '，切到「全部」看看' : '') + '。' : '还没有' + word + '记录，点「记录」开始。') + '</p>';
       return;
     }
     if (list.length === 1) {
@@ -1107,7 +1110,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
     var ws = records.filter(function (r) { return r.waist != null; });
     drawChart($('rec-chart'), records.filter(inRange), 190, function (r) { return jin(r.w); }, '斤', '体重');
     if (ws.length) drawChart($('waist-chart'), ws.filter(inRange), 150, function (r) { return r.waist; }, 'cm', '腰围');
-    else $('waist-chart').innerHTML = '<p class="chart-empty">腰围还没量。量一次，点「记一笔」填进腰围那一栏。</p>';
+    else $('waist-chart').innerHTML = '<p class="chart-empty">腰围还没量。量一次，点「记录」填进腰围那一栏。</p>';
     $('waist-latest').textContent = ws.length ? fmt1(ws[ws.length - 1].waist) + ' cm · ' + md(pdate(ws[ws.length - 1].d)) : '待量';
     $('rec-range').hidden = records.length < 2 || dayDiff(pdate(records[records.length - 1].d), pdate(records[0].d)) <= 30;
   }
@@ -1258,7 +1261,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
       return '<li><b>' + esc(x.title) + '</b><span class="why">' + esc(x.body) + '</span><div class="do">' + icon('i-arrow-r') + '<span>' + esc(x.action) + '</span></div></li>';
     }).join('');
     $('lab-retest').textContent = LAB.retest;
-    $('record-foot').textContent = '本方案由 ' + CLIENT.coach + ' 定制指导。本页面是饮食与训练参考，不替代医生诊疗。';
+    $('record-foot').textContent = '本方案由 ' + CLIENT.coach + ' 定制指导。本页面是饮食与训练参考，不替代医生诊疗。（版本 ' + APP_VER + '）';
     renderBody();
   }
   function kvHtml() {
@@ -1280,7 +1283,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
   }
   var logAll = false;
   function logHtml() {
-    if (!records.length) return '<li class="rec-empty">还没有记录，点「记一笔」开始。</li>';
+    if (!records.length) return '<li class="rec-empty">还没有记录，点「记录」开始。</li>';
     var list = records.slice().reverse(), shown = logAll ? list : list.slice(0, 7);
     return shown.map(function (r) {
       var p = pdate(r.d), stu = r.by === 'client';
@@ -1299,7 +1302,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
     $('rec-kv').innerHTML = kvHtml();
     if (!joined) return;
     $('invite-code').textContent = body.code;
-    $('role-me').textContent = body.role === 'client' ? '学员' : '教练';
+    $('role-me').textContent = body.role === 'client' ? '学员' : body.role === 'coach' ? '教练' : '未选身份';
     $('rec-log').innerHTML = logHtml();
     renderPhotos();
     renderHero('rec');
@@ -1401,8 +1404,8 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
     el.textContent = syncState === 'offline' ? '连不上，稍后自动重试' : body.at ? '已同步 · ' + agoText(body.at) : '已同步';
   }
 
-  /* 录入弹层：记一笔 / 改一条。同一天只留一条记录 */
-  var sheetRid = null, lastFocus = null, disarmT = 0;
+  /* 录入弹层：记录 / 改一条。同一天只留一条记录 */
+  var sheetRid = null, lastFocus = null, disarmT = 0, afterRole = null;   // afterRole：选完身份后接着要做的事
   var UNIT_STORE = 'wy.body.unit';
   var unit = (function () { try { return localStorage.getItem(UNIT_STORE) === 'kg' ? 'kg' : 'jin'; } catch (e) { return 'jin'; } })();
   var tabbar = document.querySelector('.tabbar');
@@ -1425,10 +1428,14 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
     live.textContent = msg;
   }
   function openSheet(rid) {
-    if (!body.code || !body.role) return;
-    var r = rid ? body.rows[rid] : null;   // 从列表点进来 = 改那条；点「记一笔」= 新记一条（日期默认今天，那天已有就并进那天）
+    if (!body.code) return;
+    if (!body.role) {   // 身份还没选（2026-11-30 老大就卡在这：选身份的框弹了但没选，「记录」点了没反应）：先选身份，选完自动接着弹出输入框
+      afterRole = function () { openSheet(rid); };
+      return openRole();
+    }
+    var r = rid ? body.rows[rid] : null;   // 从列表点进来 = 改那条；点「记录」= 新记一条（日期默认今天，那天已有就并进那天）
     sheetRid = r ? r.rid : null;
-    $('body-title').textContent = r ? '修改 ' + md(pdate(r.d)) + ' 的记录' : '记一笔';
+    $('body-title').textContent = r ? '修改 ' + md(pdate(r.d)) + ' 的记录' : '记录';
     $('body-date').value = r ? r.d : iso(new Date());
     $('body-date').max = iso(new Date());
     $('body-w').value = r ? fmt1(unit === 'jin' ? jin(r.w) : r.w) : '';
@@ -1549,6 +1556,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
       body.role = b.getAttribute('data-role'); saveBody();
       $('role-sheet').hidden = true; inertBackground(false);
       refreshRecords(); renderBody(); sync();
+      if (afterRole) { var next = afterRole; afterRole = null; next(); }   // 选身份是中途插进来的：接着做原来要做的事
     });
   });
   $('role-switch').addEventListener('click', openRole);
@@ -1564,6 +1572,13 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
   document.addEventListener('visibilitychange', function () { if (!document.hidden && body.code) sync(); });
   window.addEventListener('online', function () { if (body.code) sync(); });
   window.setInterval(function () { if (!document.hidden && body.code) { sync(); renderSyncLine(); } }, 60000);
+  /* 页面出错别悄悄失败：弹一句提示，方便老大截图给我（10 秒内只提示一次） */
+  var errAt = 0;
+  window.addEventListener('error', function () {
+    if (Date.now() - errAt < 10000) return;
+    errAt = Date.now();
+    try { toast('页面出了点问题，关掉重新打开试试'); } catch (e) { /* 提示本身出错就算了 */ }
+  });
 
   /* ============================================================
      加密照片：体检报告单 + 体型对比照
@@ -1881,6 +1896,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
   renderTraining();
   apply();
   if (body.code) sync();   // 加入过就先对一遍云端；apply() 里刚自动加入的会复用同一轮
+  if (body.code && !body.role) openRole();   // 加入过但身份没选（上次选身份的框没选就关了）：这次补上
 
   window.addEventListener('hashchange', apply);
   each(document.querySelectorAll('.tab'), function (a) {
