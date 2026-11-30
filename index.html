@@ -235,6 +235,34 @@
   .toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:30;transform:translateX(-50%);max-width:84%;padding:10px 16px;border-radius:var(--pill);background:var(--ink);color:#fff;font-size:var(--fs-14);white-space:nowrap;animation:sheet-fade var(--dur-enter) var(--ease) both}
   @media (prefers-reduced-motion:reduce){.sheet-mask,.sheet-panel,.toast,.icon-btn.is-busy .i{animation:none}}
 
+  /* 档案页：加密照片（收在折叠块里）+ 全屏看图 */
+  .photo-fold{margin-top:14px}
+  .photo-fold + .photo-fold{margin-top:10px}
+  .photo-sub{margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--border);font-size:var(--fs-14);font-weight:600}
+  .photo-sub small{display:block;margin-top:2px;font-size:var(--fs-12);font-weight:500;color:var(--muted)}
+  .lock-box{display:grid;justify-items:center;gap:8px;padding:20px 16px 16px;border-radius:var(--radius-sm);background:var(--sunken);text-align:center}
+  .lock-box .i{width:28px;height:28px;color:var(--muted)}
+  .lock-box p{font-size:var(--fs-14);color:var(--muted)}
+  .set-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 8px;font-size:var(--fs-14);font-weight:700}
+  .set-head small{font-size:var(--fs-12);font-weight:500;color:var(--muted)}
+  .set-head:first-child{margin-top:2px}
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ph{display:block;width:100%;min-height:44px;overflow:hidden;border-radius:12px;background:var(--sunken);transition:transform var(--dur-fast) var(--ease)}
+  .ph:active{transform:scale(.98)}
+  .ph .ph-img{display:block;width:100%;aspect-ratio:3 / 4;object-fit:cover}
+  .photo-grid.is-wide .ph-img{aspect-ratio:4 / 3}
+  .ph > span{display:block;padding:6px 4px;background:var(--surface);font-size:var(--fs-12);font-weight:600;color:var(--muted);text-align:center}
+  .lb{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#0B0B0C;color:#fff}
+  .lb[hidden]{display:none}
+  .lb-bar{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 6px) 6px 6px}
+  .lb-bar b{flex:1;min-width:0;margin-left:6px;font-size:var(--fs-14);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-bar .icon-btn{margin-right:0;color:#fff}
+  .lb-bar .icon-btn:active{background:rgba(255,255,255,.14)}
+  .lb-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:zoom-in}
+  .lb-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-drag:none;will-change:transform}
+  .lb-stage img.is-anim{transition:transform var(--dur-enter) var(--ease)}
+  .lb-hint{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;font-size:var(--fs-12);color:rgba(255,255,255,.72)}
+
   /* 食谱样板 */
   .opt-head{display:flex;align-items:flex-start;gap:10px}
   .badge{flex:none;width:28px;height:28px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:var(--fs-14);font-weight:600;line-height:1;display:grid;place-items:center}
@@ -522,6 +550,9 @@
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.6-1.6"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M14 3.5V8h4.5M9.5 12h5M9.5 15.5h5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
 </svg>
 <div class="app" id="app">
   <h1 class="sr">王银的减脂计划</h1>
@@ -626,18 +657,29 @@
           <span>邀请码 <b class="num" id="invite-code"></b></span>
           <span><button type="button" class="link-btn" id="role-switch">本机：<span id="role-me">教练</span></button><button type="button" class="link-btn" id="invite-copy"><svg class="i" aria-hidden="true"><use href="#i-link" xlink:href="#i-link"/></svg>复制邀请链接</button></span>
         </p>
+
+        <!-- 体检报告与解读：默认收起。解读结论点开直接看；原始报告单是加密的，要输密码 -->
+        <div class="fold photo-fold" id="fold-report" data-od-id="lab">
+          <h4 class="fold-h"><button type="button" class="fold-btn" aria-expanded="false" aria-controls="report-body"><svg class="i" aria-hidden="true"><use href="#i-file" xlink:href="#i-file"/></svg><span>体检报告与解读</span><svg class="i chev" aria-hidden="true"><use href="#i-chev-d" xlink:href="#i-chev-d"/></svg></button></h4>
+          <div class="fold-body"><div class="details-clip"><div class="details-body" id="report-body">
+            <p class="foot-note" style="margin:0 0 2px" id="lab-date"></p>
+            <ul class="lab" id="lab-list"></ul>
+            <p class="foot-note" id="lab-retest"></p>
+            <p class="foot-note">教练参考解读，不替代医生诊断；有疑问以医院为准。</p>
+            <p class="photo-sub">原始报告单<small>已加密，输入密码后可以点开看大图</small></p>
+            <div id="report-grid"></div>
+          </div></div></div>
+        </div>
+
+        <!-- 体型对比照：默认收起，加密 -->
+        <div class="fold photo-fold" id="fold-compare" data-od-id="compare">
+          <h4 class="fold-h"><button type="button" class="fold-btn" aria-expanded="false" aria-controls="compare-body"><svg class="i" aria-hidden="true"><use href="#i-camera" xlink:href="#i-camera"/></svg><span>体型对比照</span><svg class="i chev" aria-hidden="true"><use href="#i-chev-d" xlink:href="#i-chev-d"/></svg></button></h4>
+          <div class="fold-body"><div class="details-clip"><div class="details-body" id="compare-body"></div></div></div>
+        </div>
       </div>
 
       <div class="sec"><h3>档案卡</h3></div>
       <dl class="card kv" id="rec-kv" data-od-id="rec-kv"></dl>
-
-      <div class="sec" id="record-lab"><h3>体检解读</h3></div>
-      <div class="card" data-od-id="lab">
-        <p class="foot-note" style="margin:0 0 4px" id="lab-date"></p>
-        <ul class="lab" id="lab-list"></ul>
-        <p class="foot-note" id="lab-retest" style="margin-top:12px"></p>
-        <p class="foot-note">教练参考解读，不替代医生诊断；有疑问以医院为准。</p>
-      </div>
 
       <div class="sec" id="record-install"><h3>装到手机桌面</h3></div>
       <div class="card" id="install-card" data-od-id="install">
@@ -703,7 +745,32 @@
       <div class="role-opts"><button type="button" class="role-opt" data-role="coach">我是教练</button><button type="button" class="role-opt" data-role="client">我是学员</button></div>
     </div>
   </div>
+  <!-- 看加密照片前要输的密码 -->
+  <div class="sheet" id="pin-sheet" hidden>
+    <div class="sheet-mask" data-close></div>
+    <form class="sheet-panel" id="pin-form" role="dialog" aria-modal="true" aria-labelledby="pin-title" novalidate>
+      <h3 id="pin-title">输入查看密码</h3>
+      <label class="field"><span>密码</span><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" id="pin-input" autocomplete="off" placeholder="问教练要" aria-describedby="pin-err"></label>
+      <p class="form-err" id="pin-err" role="alert"></p>
+      <p class="sheet-hint">密码由教练告诉你。这次打开期间只需要输一次。</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn-light" data-close>取消</button>
+        <button type="submit" class="btn-dark" id="pin-submit">查看</button>
+      </div>
+    </form>
+  </div>
   <p class="toast" id="toast" role="status" hidden></p>
+</div>
+
+<!-- 全屏看图：双指放大、拖动、左右滑切换 -->
+<div class="lb" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看照片">
+  <div class="lb-bar">
+    <button type="button" class="icon-btn" id="lb-close" aria-label="关闭"><svg class="i" aria-hidden="true"><use href="#i-close" xlink:href="#i-close"/></svg></button>
+    <b id="lb-label"></b>
+    <span class="num" id="lb-count"></span>
+  </div>
+  <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+  <p class="lb-hint">双指放大 · 左右滑切换 · 点一下收起</p>
 </div>
 <noscript><p style="padding:24px 16px;text-align:center">这个页面需要开启 JavaScript 才能显示内容，请用手机浏览器打开。</p></noscript>
 <script>
@@ -738,6 +805,18 @@ var CLOUD = {
   url: 'https://ppddrpakjpxawjvnmdjy.supabase.co',
   key: 'sb_publishable_VV-ur_PM4_ki-EbXfE7FQQ_783IL5Xl',
   tbl: 'body'
+};
+
+/* 体重参考值：老大定的，以 11月29日这次（187.2 斤）为参考。录了比它晚的体重才显示「比参考 ±x 斤」；
+   这条记录被删了，就退回用那天之后最早的一条 */
+var REF = { rid: 'seed-2026-11-29', date: '2026-11-29' };
+
+/* 加密照片：文件在 photos/ 里，只有密文，文件名不带内容信息。
+   解密要两样同时满足——本机已加入体测账本（用账本密钥）+ 查看密码（教练口头告诉学员，不写在这个文件里）。
+   换照片、加新一期对比照：照片放进 .build/photos-src/，跑 make_photos.py 和 encrypt_photos.js，再改这里 */
+var PHOTOS = {
+  reports: [{ id: 'p1', label: '报告单 1' }, { id: 'p2', label: '报告单 2' }, { id: 'p3', label: '报告单 3' }],
+  sets: [{ date: '2026-11-29', title: '首测', shots: [{ id: 'p4', label: '背面' }, { id: 'p5', label: '侧面' }, { id: 'p6', label: '正面' }]}]
 };
 
 /* 吃饭时间：餐名旁边的小字。when 用在首页每行（地方小，要短），long 用在「下一顿」大卡，lib 用在展开后的样板标题 */
@@ -941,26 +1020,38 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
 
   function bmi() { return latest ? latest.w / Math.pow(CLIENT.heightCm / 100, 2) : NaN; }
   function bmr() { return latest ? 10 * latest.w + 6.25 * CLIENT.heightCm - 5 * CLIENT.age + (CLIENT.sex === '男' ? 5 : -161) : NaN; }
-  function deltaText() {
-    if (!latest) return '';
-    if (records.length < 2) return '首次记录';
-    var v = Math.round(jin(latest.w - records[records.length - 2].w) * 10) / 10;
-    if (Math.abs(v) < 0.05) return '和上次持平';
-    return '比上次 ' + (v < 0 ? '−' : '+') + fmt1(Math.abs(v)) + ' 斤';
+  /* 参考值：老大定的 11月29日那条（187.2 斤）。只有比它晚的体重才拿来比，没录新体重之前不显示任何对比 */
+  function refRecord() {
+    var r = body.rows[REF.rid];
+    if (r && !r.deleted) return r;
+    for (var i = 0; i < records.length; i++) { if (records[i].d >= REF.date) return records[i]; }   // 参考那条被删了：退回用那天之后最早的一条
+    return records[0] || null;
   }
-  /* 三格：体重 / 腰围 / 已减（比第一条记录轻了几斤，反弹了显示 −） */
+  function refDelta() {   // 比参考重了几斤（负数 = 轻了）；没有比参考晚的记录返回 null
+    var rf = refRecord();
+    if (!rf || !latest || latest === rf || latest.d <= rf.d) return null;
+    return Math.round(jin(latest.w - rf.w) * 10) / 10;
+  }
+  function refText() {
+    var v = refDelta();
+    if (v == null) return '';
+    if (Math.abs(v) < 0.05) return '和参考持平';
+    return '比参考 ' + (v < 0 ? '−' : '+') + fmt1(Math.abs(v)) + ' 斤';
+  }
+  /* 三格：体重 / 腰围 / 比参考（录了新体重才有数，之前显示 —） */
   function metricsHtml() {
-    var lw = latestWaist(), first = records[0] || null;
-    var lost = first && latest ? jin(first.w - latest.w) : null;
-    function cell(v, l) { return '<div class="metric"><b class="num">' + v + '</b><span>' + l + '</span></div>'; }
+    var lw = latestWaist(), v = refDelta();
+    function cell(val, l) { return '<div class="metric"><b class="num">' + val + '</b><span>' + l + '</span></div>'; }
     return cell(latest ? fmt1(jin(latest.w)) : '—', '体重 · 斤') +
            cell(lw ? fmt1(lw.waist) : '待量', '腰围 · cm') +
-           cell(lost == null ? '—' : Math.abs(lost) < 0.05 ? '持平' : (lost > 0 ? '' : '−') + fmt1(Math.abs(lost)), '已减 · 比第一天');
+           cell(v == null ? '—' : Math.abs(v) < 0.05 ? '持平' : (v < 0 ? '−' : '+') + fmt1(Math.abs(v)), '比参考 · 斤');
   }
   function renderHero(prefix) {
     $(prefix + '-hero-label').textContent = latest ? '最近体重 · ' + md(pdate(latest.d)) : '最近体重';
     $(prefix + '-hero-w').textContent = latest ? fmt1(jin(latest.w)) : '—';
-    $(prefix + '-hero-delta').textContent = deltaText();
+    var pill = $(prefix + '-hero-delta');
+    pill.textContent = refText();
+    pill.hidden = !pill.textContent;
   }
 
   /* 趋势图：体重画在档案页顶部的大卡里，腰围画在下面的白卡里 */
@@ -1162,7 +1253,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
 
   /* 档案页：体检解读这些不动的只画一次；跟体重有关的都在 renderBody()，数据一变就重画 */
   function renderRecord() {
-    $('lab-date').textContent = '依据 ' + md(pdate(LAB.date)) + '的检验报告，只放结论，不放数值。';
+    $('lab-date').textContent = '依据 ' + md(pdate(LAB.date)) + '的检验报告整理。';
     $('lab-list').innerHTML = LAB.items.map(function (x) {
       return '<li><b>' + esc(x.title) + '</b><span class="why">' + esc(x.body) + '</span><div class="do">' + icon('i-arrow-r') + '<span>' + esc(x.action) + '</span></div></li>';
     }).join('');
@@ -1210,6 +1301,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
     $('invite-code').textContent = body.code;
     $('role-me').textContent = body.role === 'client' ? '学员' : '教练';
     $('rec-log').innerHTML = logHtml();
+    renderPhotos();
     renderHero('rec');
     $('rec-metrics').innerHTML = metricsHtml();
     $('rec-list').innerHTML = records.map(function (r) { return '<li>' + md(pdate(r.d)) + ' ' + fmt1(jin(r.w)) + ' 斤' + (r.waist != null ? '，腰围 ' + fmt1(r.waist) + ' cm' : '') + (r.fat != null ? '，体脂率 ' + r.fat + '%' : '') + '</li>'; }).join('');
@@ -1427,6 +1519,7 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
   $('sync-btn').addEventListener('click', function () { sync(); });
   $('body-form').addEventListener('submit', onSubmit);
   each(document.querySelectorAll('#body-sheet [data-close]'), function (el) { el.addEventListener('click', closeSheet); });
+  each(document.querySelectorAll('#pin-sheet [data-close]'), function (el) { el.addEventListener('click', closePin); });
   each(document.querySelectorAll('#body-form [data-unit]'), function (b) {
     b.addEventListener('click', function () {
       var to = b.getAttribute('data-unit'), v = parseFloat($('body-w').value);
@@ -1442,7 +1535,15 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
     if (!b.classList.contains('is-armed')) { b.classList.add('is-armed'); b.textContent = '再点一次，确认删除'; disarmT = setTimeout(disarm, 4000); return; }
     disarm(); removeRecord(sheetRid); closeSheet(); toast('已删除');
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (!$('lightbox').hidden) {
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowRight') lbGo(1);
+      else if (e.key === 'ArrowLeft') lbGo(-1);
+      return;
+    }
+    if (e.key === 'Escape') { closePin(); closeSheet(); }
+  });
   each(document.querySelectorAll('.role-opt'), function (b) {
     b.addEventListener('click', function () {
       body.role = b.getAttribute('data-role'); saveBody();
@@ -1463,6 +1564,208 @@ var TRAINING_NOTE = '一周三节私教课，暂定周二、四、六早上 9 �
   document.addEventListener('visibilitychange', function () { if (!document.hidden && body.code) sync(); });
   window.addEventListener('online', function () { if (body.code) sync(); });
   window.setInterval(function () { if (!document.hidden && body.code) { sync(); renderSyncLine(); } }, 60000);
+
+  /* ============================================================
+     加密照片：体检报告单 + 体型对比照
+     文件只有密文。解密要两样同时满足：本机已加入体测账本（账本密钥当主料）+ 查看密码（教练口头告诉，不写在文件里）。
+     密钥算法和 .build/encrypt_photos.js 一致：HKDF-SHA256(账本密钥, salt 'wy-photo-v1', info 'pin:' + 密码) → AES-256-GCM
+     解开的图只留在内存里，关掉页面就没了；下次打开要重新输密码。
+     ============================================================ */
+  var photoKey = null, photoUrls = {};
+  function enc8(s) { return new TextEncoder().encode(s); }
+  function cryptoOk() { return !!(window.crypto && window.crypto.subtle); }
+  function derivePhotoKey(pin) {
+    return crypto.subtle.importKey('raw', enc8(body.secret), 'HKDF', false, ['deriveKey']).then(function (k) {
+      return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: enc8('wy-photo-v1'), info: enc8('pin:' + pin) }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    });
+  }
+  function decryptPhoto(id) {
+    if (photoUrls[id]) return Promise.resolve(photoUrls[id]);
+    return fetch('photos/' + id + '.bin').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, photoKey, new Uint8Array(buf, 12));
+    }).then(function (plain) {
+      photoUrls[id] = URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' }));
+      return photoUrls[id];
+    });
+  }
+  function lockHtml() {
+    return '<div class="lock-box">' + icon('i-lock') + '<p>照片已加密</p><button type="button" class="btn-light" data-unlock>输入密码查看</button></div>';
+  }
+  function thumbHtml(p, setIdx) {
+    return '<button type="button" class="ph" data-photo="' + p.id + '" data-set="' + (setIdx == null ? '' : setIdx) + '" aria-label="放大查看：' + p.label + '">' +
+      '<img class="ph-img" alt="" data-src="' + p.id + '"><span>' + p.label + '</span></button>';
+  }
+  function renderPhotos() {
+    if (photoKey) {
+      $('report-grid').innerHTML = '<div class="photo-grid is-wide">' + PHOTOS.reports.map(function (p) { return thumbHtml(p); }).join('') + '</div>';
+      $('compare-body').innerHTML = PHOTOS.sets.map(function (s, i) {
+        return '<p class="set-head">第 ' + (i + 1) + ' 次 · ' + md(pdate(s.date)) + '<small>' + esc(s.title) + '</small></p>' +
+          '<div class="photo-grid">' + s.shots.map(function (p) { return thumbHtml(p, i); }).join('') + '</div>';
+      }).join('');
+      each(document.querySelectorAll('#body-main img[data-src]'), function (img) {
+        var id = img.getAttribute('data-src');
+        img.removeAttribute('data-src');
+        decryptPhoto(id).then(function (u) { img.src = u; }, function () { img.alt = '这张没解开来，稍后再试'; });
+      });
+    } else {
+      $('report-grid').innerHTML = lockHtml();
+      $('compare-body').innerHTML = lockHtml();
+    }
+  }
+  /* 密码弹层 */
+  function setPinErr(msg) { $('pin-err').textContent = msg || ''; $('pin-input').setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+  function openPin() {
+    if (!body.code || !$('pin-sheet').hidden) return;
+    $('pin-input').value = ''; setPinErr(''); $('pin-submit').disabled = false;
+    lastFocus = document.activeElement;
+    $('pin-sheet').hidden = false;
+    inertBackground(true);
+    $('pin-input').focus();
+  }
+  function closePin() {
+    if ($('pin-sheet').hidden) return;
+    $('pin-sheet').hidden = true;
+    inertBackground(false);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $('pin-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = $('pin-input').value.trim();
+    if (!pin) return setPinErr('先输入密码');
+    if (!cryptoOk()) return setPinErr('加密照片只能在正式地址（https）上查看');
+    $('pin-submit').disabled = true; setPinErr('');
+    derivePhotoKey(pin).then(function (k) {
+      photoKey = k;
+      return decryptPhoto(PHOTOS.reports[0].id);   // 先解一张，验证密码对不对
+    }).then(function () {
+      closePin(); renderPhotos(); toast('已解锁');
+    }, function (err) {
+      photoKey = null; $('pin-submit').disabled = false;
+      setPinErr(err && err.name === 'OperationError' ? '密码不对，再试一次' : '连不上，稍后再试');
+    });
+  });
+  $('pin-input').addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); setPinErr(''); });
+
+  /* 点折叠块里的「输入密码查看」或缩略图 */
+  $('body-main').addEventListener('click', function (e) {
+    if (e.target.closest('[data-unlock]')) return openPin();
+    var b = e.target.closest('[data-photo]');
+    if (!b) return;
+    var setIdx = b.getAttribute('data-set'), id = b.getAttribute('data-photo'), list, idx = 0, title = '';
+    if (setIdx === '') list = PHOTOS.reports;
+    else { list = PHOTOS.sets[+setIdx].shots; title = '第 ' + (+setIdx + 1) + ' 次 · ' + md(pdate(PHOTOS.sets[+setIdx].date)); }
+    list.forEach(function (p, i) { if (p.id === id) idx = i; });
+    openLightbox(list, idx, title);
+  });
+
+  /* 全屏看图：双指缩放、放大后拖动、没放大时左右滑切换、双击放大、点一下收起 */
+  var lbList = [], lbIdx = 0, lbTitle = '', lbScale = 1, lbX = 0, lbY = 0, lbReturn = null;
+  var lbImg = $('lb-img'), lbStage = $('lb-stage'), ptrs = {}, lbMode = '', lbStart = null, lbTapT = 0, lbLastTap = 0;
+  function lbApply(anim) {
+    lbImg.classList.toggle('is-anim', !!anim);
+    lbImg.style.transform = 'translate(' + lbX.toFixed(1) + 'px,' + lbY.toFixed(1) + 'px) scale(' + lbScale.toFixed(3) + ')';
+  }
+  function lbShow() {
+    var p = lbList[lbIdx];
+    lbScale = 1; lbX = 0; lbY = 0;
+    lbImg.src = photoUrls[p.id] || '';
+    lbImg.alt = p.label;
+    lbApply(false);
+    $('lb-count').textContent = (lbIdx + 1) + ' / ' + lbList.length;
+    $('lb-label').textContent = (lbTitle ? lbTitle + ' · ' : '') + p.label;
+  }
+  function openLightbox(list, idx, title) {
+    lbList = list; lbIdx = idx; lbTitle = title || '';
+    lbReturn = document.activeElement;
+    $('lightbox').hidden = false;
+    $('app').setAttribute('inert', '');
+    lbShow();
+  }
+  function closeLightbox() {
+    if ($('lightbox').hidden) return;
+    $('lightbox').hidden = true;
+    $('app').removeAttribute('inert');
+    clearTimeout(lbTapT);
+    if (lbReturn && lbReturn.focus) lbReturn.focus();
+  }
+  function lbGo(d) { lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); }
+  function lbZoomAt(s, cx, cy) {   // 缩放前后，手指下那个图像点保持在原地
+    var r = lbStage.getBoundingClientRect(), mx = cx - (r.left + r.width / 2), my = cy - (r.top + r.height / 2);
+    var px = (mx - lbX) / lbScale, py = (my - lbY) / lbScale;
+    lbScale = s;
+    lbX = mx - s * px; lbY = my - s * py;
+  }
+  lbStage.addEventListener('pointerdown', function (e) {
+    if (!lbList.length) return;
+    e.preventDefault();
+    try { lbStage.setPointerCapture(e.pointerId); } catch (err) { /* 个别浏览器不让抓指针，不影响 */ }
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ks = Object.keys(ptrs);
+    clearTimeout(lbTapT);
+    if (ks.length === 1) {
+      lbMode = lbScale > 1 ? 'pan' : 'swipe';
+      lbStart = { x: e.clientX, y: e.clientY, t: Date.now(), x0: lbX, y0: lbY, moved: false };
+    } else if (ks.length === 2) {
+      var a = ptrs[ks[0]], b = ptrs[ks[1]];
+      lbMode = 'pinch';
+      lbStart = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: lbScale };
+    }
+    lbApply(false);
+  });
+  lbStage.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId]) return;
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ks = Object.keys(ptrs), dx, dy;
+    if (lbMode === 'pinch' && ks.length === 2) {
+      var a = ptrs[ks[0]], b = ptrs[ks[1]];
+      lbZoomAt(Math.min(5, Math.max(1, lbStart.s * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / lbStart.d)), (a.x + b.x) / 2, (a.y + b.y) / 2);
+    } else if (lbMode === 'pan') {
+      lbX = lbStart.x0 + e.clientX - lbStart.x; lbY = lbStart.y0 + e.clientY - lbStart.y;
+      if (Math.hypot(e.clientX - lbStart.x, e.clientY - lbStart.y) > 10) lbStart.moved = true;
+    } else if (lbMode === 'swipe') {
+      dx = e.clientX - lbStart.x; dy = e.clientY - lbStart.y;
+      if (Math.hypot(dx, dy) > 12) lbStart.moved = true;
+      if (lbStart.moved && Math.abs(dx) > Math.abs(dy)) lbX = dx;   // 没放大时跟手滑一点，松手再决定切不切换
+    }
+    lbApply(false);
+  });
+  function lbUp(e) {
+    if (!ptrs[e.pointerId]) return;
+    delete ptrs[e.pointerId];
+    var ks = Object.keys(ptrs);
+    if (ks.length === 1) {   // 双指松开一根：剩下那根接着拖
+      var a = ptrs[ks[0]];
+      lbMode = lbScale > 1 ? 'pan' : 'swipe';
+      lbStart = { x: a.x, y: a.y, t: Date.now(), x0: lbX, y0: lbY, moved: true };
+      return;
+    }
+    if (ks.length || !lbStart) return;
+    var dx = e.clientX - lbStart.x, dy = e.clientY - lbStart.y, now;
+    var tapped = !lbStart.moved && Date.now() - lbStart.t < 400 && Math.hypot(dx, dy) < 10;   // 放大没放大都要认点击
+    if (tapped) {
+      now = Date.now();
+      if (now - lbLastTap < 320) {   // 双击：在点的位置放大到 2.5 倍；放大着再双击恢复
+        lbLastTap = 0;
+        if (lbScale > 1) { lbScale = 1; lbX = 0; lbY = 0; } else lbZoomAt(2.5, e.clientX, e.clientY);
+        lbApply(true);
+      } else {
+        lbLastTap = now;
+        lbTapT = setTimeout(function () {   // 单击：放大着就恢复，没放大就收起
+          if (lbScale > 1) { lbScale = 1; lbX = 0; lbY = 0; lbApply(true); } else closeLightbox();
+        }, 330);
+      }
+    } else if (lbMode === 'swipe') {
+      if (lbStart.moved && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) lbGo(dx < 0 ? 1 : -1);
+      else if (lbX || lbY) { lbX = 0; lbY = 0; lbApply(true); }
+    }
+    lbMode = ''; lbStart = null;
+  }
+  lbStage.addEventListener('pointerup', lbUp);
+  lbStage.addEventListener('pointercancel', lbUp);
+  $('lb-close').addEventListener('click', closeLightbox);
 
   /* 装到桌面：按环境给对应步骤 */
   var ua = navigator.userAgent || '';
