@@ -262,6 +262,16 @@
   .lb-stage img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-drag:none;will-change:transform}
   .lb-stage img.is-anim{transition:transform var(--dur-enter) var(--ease)}
   .lb-hint{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;font-size:var(--fs-12);color:rgba(255,255,255,.72)}
+  /* 教练简介：页脚的「晋江何教练」是链接，点开弹全屏层嵌入简介页 */
+  .coach-link{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px}
+  .coach{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;flex-direction:column;background:var(--bg)}
+  .coach[hidden]{display:none}
+  .coach-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 6px 6px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .coach-bar b{font-size:var(--fs-16);font-weight:700}
+  .coach-body{position:relative;flex:1;min-height:0}
+  .coach-body iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+  .coach-state{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);margin:0;padding:16px 20px;border-radius:16px;background:var(--surface);box-shadow:0 8px 24px rgba(28,28,30,.12);font-size:var(--fs-14);color:var(--muted);text-align:center;line-height:1.5}
+  .coach-state a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--accent);font-weight:600}
 
   /* 食谱样板 */
   .opt-head{display:flex;align-items:flex-start;gap:10px}
@@ -772,6 +782,18 @@
   <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
   <p class="lb-hint">双指放大 · 左右滑切换 · 点一下收起</p>
 </div>
+
+<!-- 教练简介：档案页页脚点「晋江何教练」弹出来的全屏层，里面嵌入简介页 -->
+<div class="coach" id="coach-layer" hidden role="dialog" aria-modal="true" aria-label="教练简介">
+  <div class="coach-bar">
+    <b>晋江何教练</b>
+    <button type="button" class="icon-btn" id="coach-close" aria-label="关闭简介"><svg class="i" aria-hidden="true"><use href="#i-close" xlink:href="#i-close"/></svg></button>
+  </div>
+  <div class="coach-body">
+    <iframe id="coach-frame" title="晋江何教练 个人简介" src="about:blank"></iframe>
+    <p class="coach-state" id="coach-state" role="status" hidden></p>
+  </div>
+</div>
 <noscript><p style="padding:24px 16px;text-align:center">这个页面需要开启 JavaScript 才能显示内容，请用手机浏览器打开。</p></noscript>
 <script>
 'use strict';
@@ -798,7 +820,10 @@ var CLIENT = {
 };
 
 /* 版本号：显示在档案页页脚。以后老大说"页面不对"，先问他版本号，就知道他手机上是不是最新页面。改一版就加 1 */
-var APP_VER = '2026.11.30-5';
+var APP_VER = '2026.11.30-6';
+
+/* 教练简介页：档案页页脚的「晋江何教练」点开，在 App 里弹全屏层嵌入它（老大 2026-11-30 定） */
+var COACH_PROFILE = 'https://elwinfan.github.io/coach-resume/';
 
 /* 体测云同步：照搬「衣旺账本」——复用同一个 Supabase 项目，另建一本「体测账本」。
    账本 = 6 位邀请码 + 密钥，教练和学员各加入一次；每条记录带时间戳，后写覆盖，删除留墓碑。
@@ -1261,7 +1286,8 @@ var TRAINING_NOTE = '';
       return '<li><b>' + esc(x.title) + '</b><span class="why">' + esc(x.body) + '</span><div class="do">' + icon('i-arrow-r') + '<span>' + esc(x.action) + '</span></div></li>';
     }).join('');
     $('lab-retest').textContent = LAB.retest;
-    $('record-foot').textContent = '本方案由 ' + CLIENT.coach + ' 定制指导。本页面是饮食与训练参考，不替代医生诊疗。（版本 ' + APP_VER + '）';
+    $('record-foot').innerHTML = '本方案由 <button type="button" class="coach-link" id="coach-link" aria-haspopup="dialog">' + esc(CLIENT.coach) + '</button> 定制指导。本页面是饮食与训练参考，不替代医生诊疗。（版本 ' + APP_VER + '）';
+    wireCoachLink();
     renderBody();
   }
   function kvHtml() {
@@ -1549,7 +1575,7 @@ var TRAINING_NOTE = '';
       else if (e.key === 'ArrowLeft') lbGo(-1);
       return;
     }
-    if (e.key === 'Escape') { closePin(); closeSheet(); }
+    if (e.key === 'Escape') { closeCoach(); closePin(); closeSheet(); }
   });
   each(document.querySelectorAll('.role-opt'), function (b) {
     b.addEventListener('click', function () {
@@ -1781,6 +1807,47 @@ var TRAINING_NOTE = '';
   lbStage.addEventListener('pointerup', lbUp);
   lbStage.addEventListener('pointercancel', lbUp);
   $('lb-close').addEventListener('click', closeLightbox);
+
+  /* ============================================================
+     教练简介：档案页页脚的「晋江何教练」是链接，点开在 App 里弹全屏层嵌入简介页（COACH_PROFILE）
+     关掉时把嵌入的页面清掉，省内存；没网或打不开就给一句提示 + 「在浏览器中打开」
+     ============================================================ */
+  var coachTimer = 0, coachReturn = null;
+  function coachState(text, failed) {
+    var s = $('coach-state');
+    s.innerHTML = esc(text) + (failed ? '<br><a href="' + COACH_PROFILE + '" target="_blank" rel="noopener">在浏览器中打开</a>' : '');
+    s.hidden = false;
+  }
+  function openCoach() {
+    coachReturn = document.activeElement;
+    $('coach-layer').hidden = false;
+    $('app').setAttribute('inert', '');
+    var offline = navigator.onLine === false;
+    coachState(offline ? '连不上，稍后再试' : '正在打开…', offline);
+    $('coach-frame').src = offline ? 'about:blank' : COACH_PROFILE;
+    clearTimeout(coachTimer);
+    if (!offline) coachTimer = setTimeout(function () {   // 15 秒还没打开就不让学员干等
+      if (!$('coach-layer').hidden && !$('coach-state').hidden) coachState('打开太慢，稍后再试', true);
+    }, 15000);
+  }
+  function closeCoach() {
+    if ($('coach-layer').hidden) return;
+    $('coach-layer').hidden = true;
+    $('app').removeAttribute('inert');
+    clearTimeout(coachTimer);
+    $('coach-frame').src = 'about:blank';
+    if (coachReturn && coachReturn.focus) coachReturn.focus();
+  }
+  function wireCoachLink() {
+    var b = $('coach-link');   // 页脚每次重画都是新按钮，所以要重新挂
+    if (b) b.addEventListener('click', openCoach);
+  }
+  $('coach-frame').addEventListener('load', function () {
+    if ($('coach-layer').hidden || navigator.onLine === false) return;   // 没网时浏览器也会触发 load（错误页），不算打开成功
+    $('coach-state').hidden = true;
+    clearTimeout(coachTimer);
+  });
+  $('coach-close').addEventListener('click', closeCoach);
 
   /* 装到桌面：按环境给对应步骤 */
   var ua = navigator.userAgent || '';
