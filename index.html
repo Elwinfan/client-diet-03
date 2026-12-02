@@ -151,16 +151,8 @@
   .anchor-target{scroll-margin-top:66px}
   #screen-diet .anchor-target{scroll-margin-top:14px}
 
-  /* 档案页：白底卡里的腰围曲线用自己的配色；训练页本周安排 */
-  .chart-card{margin-top:10px;--chart-line:var(--ink-chart-line);--chart-area:var(--ink-chart-area);--chart-grid:var(--ink-chart-grid);--chart-guide:var(--ink-chart-guide);--chart-dot:var(--ink-chart-line);--chart-dot-ring:#FFFFFF;--chart-ink:var(--muted)}
-  .chart-card .hero-chart{margin-top:4px}
-  .chart-card .hero-chart svg{height:150px}
-  /* 围度折叠块：标题行右边带最新腰围；展开后是表 + 腰围趋势图 */
-  .girth-fold{margin-top:10px}
-  .fold-val{margin-left:auto;font-size:var(--fs-14);font-weight:500;color:var(--muted);white-space:nowrap}
-  .girth-fold .fold-btn .chev{margin-left:8px}
-  .girth-fold .kv{margin-top:2px}
-  .girth-fold .hero-chart{margin-top:8px}
+  /* 档案页：档案卡折叠块（2026-12-02 老大定：围度并进档案卡，整张默认收起，不留腰围趋势图）；训练页本周安排 */
+  .kv-fold{margin-top:14px}
   #training-plan{margin-bottom:10px}
   .plan li{display:flex;justify-content:space-between;gap:var(--sp-3);padding:10px 0;border-top:1px solid var(--border);font-size:var(--fs-15)}
   .plan li:first-child{border-top:0;padding-top:0}
@@ -361,9 +353,12 @@
   .kv div{display:flex;justify-content:space-between;gap:var(--sp-4);padding:10px 0;border-top:1px solid var(--border);font-size:var(--fs-15)}
   .kv div:first-child{border-top:0;padding-top:0}
   .kv div:last-child{padding-bottom:0}
-  .kv dt{color:var(--muted)}
+  .kv dt{color:var(--muted);flex-shrink:0}   /* 值太长时让值自己去折行，项目名不被挤成两行 */
   .kv dd{text-align:right;font-weight:500}
   .kv dd small{display:block;font-size:var(--fs-13);color:var(--muted);font-weight:400}
+  /* 档案卡里围度下面那行备注：独占一行，不挂在值下面（挂在值下面会把项目名挤成两行） */
+  .kv .kv-note{display:block;padding:0 0 10px;border-top:0}
+  .kv .kv-note dd{margin:0;text-align:left;font-size:var(--fs-13);font-weight:400;color:var(--muted);line-height:1.55}
   .lab li{padding:14px 0;border-top:1px solid var(--border)}
   .lab li:first-child{border-top:0;padding-top:0}
   .lab li:last-child{padding-bottom:0}
@@ -424,7 +419,6 @@
     --tile-mint:#CFEFD8; --tile-mint-ink:#14522A;
     --tile-lilac:#E8E0F8; --tile-lilac-ink:#3B2A6B;
     --tile-peach:#FFE2CF; --tile-peach-ink:#6B2E00;
-    --ink-chart-line:#0E5E70; --ink-chart-area:rgba(14,94,112,.08); --ink-chart-grid:#E8E8ED; --ink-chart-guide:#D1D1D6;
     --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
     /* 字阶：2026-11-30 老大选「小一档」，比上一版整体收一档（每行菜名 15、说明 13） */
     --fs-12:12px; --fs-13:13px; --fs-14:14px; --fs-15:15px; --fs-16:16px; --fs-18:20px; --fs-26:26px; --fs-60:56px;
@@ -453,7 +447,6 @@
   html[data-skin="health"] .hero-seg button{color:var(--tile-blue-ink);font-weight:600}
   html[data-skin="health"] .hero-seg button[aria-pressed="true"]{background:rgba(255,255,255,.7);color:var(--tile-blue-ink)}
   html[data-skin="health"] .chart-empty{color:var(--hero-ink)}
-  html[data-skin="health"] .chart-card .chart-empty{color:var(--muted);padding:40px 0}
 
   /* 档案页三张指标卡：体重浅紫、腰围奶黄、体脂率薄荷 */
   html[data-skin="health"] .metrics{gap:10px;margin-top:10px}
@@ -526,6 +519,7 @@
 
   /* 档案页 */
   html[data-skin="health"] .kv dd{font-weight:700}
+  html[data-skin="health"] .kv .kv-note dd{font-weight:400;color:var(--muted)}
   html[data-skin="health"] .lab b{font-weight:700}
 
   /* 训练页 + 标签栏 */
@@ -663,15 +657,6 @@
         </div>
         <ul class="sr" id="rec-list"></ul>
         <div class="metrics" id="rec-metrics" data-od-id="rec-metrics"></div>
-
-        <!-- 围度：默认收起。腰围跟着「记录」的同步走；其余是教练发来的静态数据 -->
-        <div class="fold chart-card girth-fold" id="rec-waist" data-od-id="rec-waist">
-          <h4 class="fold-h"><button type="button" class="fold-btn" aria-expanded="false" aria-controls="waist-body"><svg class="i" aria-hidden="true"><use href="#i-cal" xlink:href="#i-cal"/></svg><span>围度</span><span class="fold-val num" id="waist-latest"></span><svg class="i chev" aria-hidden="true"><use href="#i-chev-d" xlink:href="#i-chev-d"/></svg></button></h4>
-          <div class="fold-body"><div class="details-clip"><div class="details-body" id="waist-body">
-            <dl class="kv" id="girth-list"></dl>
-            <div class="hero-chart" id="waist-chart"></div>
-          </div></div></div>
-        </div>
         <p class="foot-note rec-note" id="rec-note"></p>
 
         <div class="sec"><h3>最近记录</h3></div>
@@ -701,8 +686,13 @@
         </div>
       </div>
 
-      <div class="sec"><h3>档案卡</h3></div>
-      <dl class="card kv" id="rec-kv" data-od-id="rec-kv"></dl>
+      <!-- 档案卡：默认收起。体重、腰围跟着「记录」的同步走；胸围、臀围和四肢是教练发来的静态数据，加入账本后才显示 -->
+      <div class="fold kv-fold" id="rec-kv-fold" data-od-id="rec-kv">
+        <h4 class="fold-h"><button type="button" class="fold-btn" aria-expanded="false" aria-controls="kv-body"><svg class="i" aria-hidden="true"><use href="#i-user" xlink:href="#i-user"/></svg><span>档案卡</span><svg class="i chev" aria-hidden="true"><use href="#i-chev-d" xlink:href="#i-chev-d"/></svg></button></h4>
+        <div class="fold-body"><div class="details-clip"><div class="details-body" id="kv-body">
+          <dl class="kv" id="rec-kv"></dl>
+        </div></div></div>
+      </div>
 
       <div class="sec" id="record-install"><h3>装到手机桌面</h3></div>
       <div class="card" id="install-card" data-od-id="install">
@@ -833,10 +823,10 @@ var CLIENT = {
 };
 
 /* 版本号：显示在档案页页脚。以后老大说"页面不对"，先问他版本号，就知道他手机上是不是最新页面。改一版就加 1 */
-var APP_VER = '2026.12.02-4';
+var APP_VER = '2026.12.02-5';
 
 /* 围度（静态数据，教练发来的数；腰围不在这里，腰围走「记录」同步）。date 是测量日期。
-   以后量了新的：改 date 和 rows 里的数，再 push */
+   2026-12-02 起并进档案卡（见 kvHtml），不单独成块。以后量了新的：改 date 和 rows 里的数，再 push */
 var GIRTHS = {
   date: '2026-12-02',
   rows: [
@@ -1134,7 +1124,7 @@ var TRAINING_NOTE = '';
     pill.hidden = !pill.textContent;
   }
 
-  /* 趋势图：体重画在档案页顶部的大卡里，腰围画在下面的白卡里 */
+  /* 趋势图：体重，画在档案页顶部的大卡里（腰围趋势图 2026-12-02 按老大意思去掉了，腰围看三格和最近记录） */
   var chartRange = '30';
   function drawChart(box, list, H, val, unit, word) {
     if (!box) return;
@@ -1184,20 +1174,8 @@ var TRAINING_NOTE = '';
   function latestWaist() { for (var i = records.length - 1; i >= 0; i--) { if (records[i].waist != null) return records[i]; } return null; }
   function renderCharts() {
     var inRange = function (r) { return chartRange === 'all' || dayDiff(today, pdate(r.d)) <= 30; };
-    var ws = records.filter(function (r) { return r.waist != null; });
     drawChart($('rec-chart'), records.filter(inRange), 190, function (r) { return jin(r.w); }, '斤', '体重');
-    if (ws.length) drawChart($('waist-chart'), ws.filter(inRange), 150, function (r) { return r.waist; }, 'cm', '腰围');
-    else $('waist-chart').innerHTML = '<p class="chart-empty">腰围还没量。量一次，点「记录」填进腰围那一栏。</p>';
-    $('waist-latest').textContent = ws.length ? fmt1(ws[ws.length - 1].waist) + ' cm' : '待量';
     $('rec-range').hidden = records.length < 2 || dayDiff(pdate(records[records.length - 1].d), pdate(records[0].d)) <= 30;
-  }
-  /* 围度表：腰围一行跟着同步走（谁填的都算），其余是教练发来的静态数据 */
-  function girthHtml() {
-    var lw = latestWaist(), i;
-    var row = function (k, v, s) { return '<div><dt>' + k + '</dt><dd>' + v + (s ? '<small>' + s + '</small>' : '') + '</dd></div>'; };
-    var h = row('腰围', lw ? fmt1(lw.waist) + ' cm' : '待量', lw ? md(pdate(lw.d)) + ' · 在「记录」里填，自动同步' : '在「记录」里填，自动同步');
-    for (i = 0; i < GIRTHS.rows.length; i++) h += row(GIRTHS.rows[i].name, GIRTHS.rows[i].val + ' cm');
-    return h + '<p class="foot-note">胸围、臀围和四肢是 ' + md(pdate(GIRTHS.date)) + ' 测量的，由教练录入。</p>';
   }
 
   /* 今日三餐：默认按日期轮换，点「换一个」记在本机 */
@@ -1350,15 +1328,21 @@ var TRAINING_NOTE = '';
     wireCoachLink();
     renderBody();
   }
+  /* 档案卡：基础信息 + 体重、腰围（跟同步走）+ 围度。没加入账本时不显示围度这几行，和体重一个待遇 */
   function kvHtml() {
     var row = function (k, v, s) { return '<div><dt>' + k + '</dt><dd>' + v + (s ? '<small>' + s + '</small>' : '') + '</dd></div>'; };
-    var lw = latestWaist(), ff = null, i;
+    var joined = !!body.code, lw = latestWaist(), ff = null, i, girth = '';
     for (i = records.length - 1; i >= 0; i--) { if (records[i].fat != null) { ff = records[i]; break; } }   // 体脂率、肌肉量现在不录了，留最近一次有的
+    if (joined) {   // 围度：胸围、臀围、四肢是教练发来的静态数据，跟在腰围后面；备注独占一行
+      for (i = 0; i < GIRTHS.rows.length; i++) girth += row(GIRTHS.rows[i].name, GIRTHS.rows[i].val + ' cm');
+      girth += '<div class="kv-note"><dt class="sr">备注</dt><dd>胸围、臀围和四肢是 ' + md(pdate(GIRTHS.date)) + ' 测量的，由教练录入</dd></div>';
+    }
     return row('姓名', esc(CLIENT.name)) +
       row('性别 / 年龄', esc(CLIENT.sex) + ' · ' + CLIENT.age + ' 岁') +
       row('身高', CLIENT.heightCm + ' cm') +
       row('体重', latest ? fmt1(jin(latest.w)) + ' 斤（' + latest.w + ' kg）' : '—', latest ? md(pdate(latest.d)) + ' 复测' : '') +
       row('腰围', lw ? fmt1(lw.waist) + ' cm' : '待量', lw ? md(pdate(lw.d)) + ' 测量' : '肚脐水平、呼气末，皮尺贴身不勒') +
+      girth +
       row('BMI', latest ? fmt1(bmi()) + ' · ' + CLIENT.level : '—', '成人 ≥ 24 超重，≥ 28 肥胖') +
       row('体脂率 / 肌肉量', ff ? fmt1(ff.fat) + '% / ' + (ff.muscleKg != null ? fmt1(jin(ff.muscleKg)) + ' 斤' : '—') : '—', ff ? md(pdate(ff.d)) + ' 体脂秤' : '体脂秤估算') +
       row('执行版本', esc(CLIENT.versionLabel), '温和缺口，不挨饿') +
@@ -1390,7 +1374,6 @@ var TRAINING_NOTE = '';
     $('invite-code').textContent = body.code;
     $('role-me').textContent = body.role === 'client' ? '学员' : body.role === 'coach' ? '教练' : '未选身份';
     $('rec-log').innerHTML = logHtml();
-    $('girth-list').innerHTML = girthHtml();
     renderPhotos();
     renderHero('rec');
     $('rec-metrics').innerHTML = metricsHtml();
@@ -2053,11 +2036,7 @@ var TRAINING_NOTE = '';
     if (open) $('diet-more').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   });
   each(document.querySelectorAll('.fold-btn'), function (b) {
-    b.addEventListener('click', function () {
-      var wasOpen = b.getAttribute('aria-expanded') === 'true';
-      toggleFold(b);
-      if (!wasOpen && b.getAttribute('aria-controls') === 'waist-body') renderCharts();   // 围度块展开时再画腰围趋势图，收着的时候量不到宽度
-    });
+    b.addEventListener('click', function () { toggleFold(b); });
   });
   each(document.querySelectorAll('[data-range]'), function (b) {
     b.addEventListener('click', function () {
