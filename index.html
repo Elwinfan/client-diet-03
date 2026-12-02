@@ -380,6 +380,7 @@
   .ex b{font-weight:600;text-align:right;white-space:nowrap}
   .ex small{grid-column:1 / -1;font-size:var(--fs-13);color:var(--muted)}
   .ses-notes{margin-top:10px;font-size:var(--fs-14);color:var(--muted);line-height:1.55}
+  .ses-part{margin:14px 0 0;font-size:var(--fs-13);font-weight:700;color:var(--muted);letter-spacing:.06em}
   .ses-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .ses-photos img{width:100%;aspect-ratio:3 / 4;object-fit:cover;border-radius:12px;background:var(--sunken)}
 
@@ -820,7 +821,7 @@ var CLIENT = {
 };
 
 /* 版本号：显示在档案页页脚。以后老大说"页面不对"，先问他版本号，就知道他手机上是不是最新页面。改一版就加 1 */
-var APP_VER = '2026.11.30-6';
+var APP_VER = '2026.12.02-1';
 
 /* 教练简介页：档案页页脚的「晋江何教练」点开，在 App 里弹全屏层嵌入它（老大 2026-11-30 定） */
 var COACH_PROFILE = 'https://elwinfan.github.io/coach-resume/';
@@ -1001,12 +1002,29 @@ var LAB = {
   retest: '12 月底到 1 月初，建议回医院复查肝功能和甘油三酯，看减酒减重的成效。'
 };
 
-/* 课卡：课后往数组最前面加一条，格式如下（photos 填图片路径，没有就留空数组）
-{ no: 34, date: '2026-12-02', title: '健身房力量日', focus: '臀腿',
-  exercises: [{ name: '器械臀冲', sets: 5, reps: 15, weight: '5kg', note: '' }],
-  notes: '教练备注', photos: [] }
-*/
-var SESSIONS = [];
+/* 课卡：教练课后把内容发来，往数组最前面加一条。格式：
+{ no: 2, date: '2026-12-05', title: '第二节私教课',
+  warmup: [{ name: '泡沫轴放松', dose: '4–6 次 / 边', items: ['小腿', '大腿'] }],     // 热身，可省略；items 是小字补充
+  exercises: [{ name: '高脚杯深蹲', dose: '3 × 8', note: '选填' }],                    // 主项；dose 直接写组数次数，每侧、秒数、米数都写在里面
+  notes: '教练备注（选填）', photos: [] }                                                 // photos 填图片路径，没有就留空数组 */
+var SESSIONS = [
+  { no: 1, date: '2026-12-02', title: '第一节私教课',
+    warmup: [
+      { name: '泡沫轴放松', dose: '4–6 次 / 边', items: ['小腿', '大腿', '背部', '上肢'] },
+      { name: '腹式呼吸', dose: '8–10 次' },
+      { name: '静态伸展', dose: '5 个呼吸 / 边', items: ['90/90 髋伸展（前后旋转）', '倒 V 胸椎旋转', '1/2 青蛙坐', '下犬式'] },
+      { name: '激活', dose: '5 个呼吸 / 边', items: ['蛋滚式', '四足肘支撑单侧髋伸展', '迷你带蚌式伸展'] }
+    ],
+    exercises: [
+      { name: '高脚杯深蹲', dose: '3 × 8' },
+      { name: '直线单跪姿下伐木', dose: '3 × 8 每侧' },
+      { name: '慢速熊趴', dose: '5 米' },
+      { name: '引体向上（最高处 5 秒停顿）', dose: '3 × 5' },
+      { name: '对角线触够单腿硬拉', dose: '3 × 12 每侧' },
+      { name: '高跪姿钢线前推（保持）', dose: '3 × 10 秒 每侧' }
+    ],
+    notes: '', photos: [] }
+];
 
 /* 每周训练安排：d 是周几（0 周日、1 周一 … 6 周六），text 写那天练什么。
    老大 2026-11-30 说「取消周二 周四 周六，可以不需要这一些」→ 清空，训练页只留课卡。以后要排课表再往数组里加 */
@@ -1866,13 +1884,22 @@ var TRAINING_NOTE = '';
 
   /* 训练页 */
   var EMPTY_ART = '<svg class="empty-art" viewBox="0 0 104 104" aria-hidden="true"><rect x="6" y="6" width="92" height="92" rx="24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M37 42v22M67 42v22M29 47v12M75 47v12M37 53h30M23 53h6M75 53h6"/></g><circle cx="82" cy="24" r="11" fill="var(--sunken)"/><path d="M82 19v10M77 24h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  /* 课卡：热身和主项各一组，每个动作一行 = 名称 | 组数次数，下面一行小字补充 */
+  function exRow(name, dose, note) {
+    return '<div class="ex"><span>' + esc(name) + '</span><b class="num">' + esc(dose) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>';
+  }
   function sessionCard(s) {
+    var body = '';
+    if (s.warmup && s.warmup.length) {
+      body += '<p class="ses-part">热身</p><div>' + s.warmup.map(function (w) { return exRow(w.name, w.dose, (w.items || []).join(' · ')); }).join('') + '</div>';
+    }
     var ex = (s.exercises || []).map(function (e) {
-      return '<div class="ex"><span>' + esc(e.name) + '</span><b class="num">' + e.sets + ' × ' + e.reps + (e.weight ? ' @ ' + esc(e.weight) : '') + '</b>' + (e.note ? '<small>' + esc(e.note) + '</small>' : '') + '</div>';
+      return exRow(e.name, e.dose || (e.sets + ' × ' + e.reps + (e.weight ? ' @ ' + e.weight : '')), e.note);
     }).join('');
+    if (ex) body += (body ? '<p class="ses-part">主项</p>' : '') + '<div>' + ex + '</div>';
     var ph = (s.photos || []).map(function (src) { return '<img src="' + esc(src) + '" alt="' + esc(s.title) + '的训练记录照片" loading="lazy">'; }).join('');
-    return '<article class="card ses"><div class="ses-head"><span class="ses-no">第 ' + s.no + ' 节 · ' + esc(s.date) + '</span>' + (s.focus ? '<span class="tag">' + esc(s.focus) + '</span>' : '') + '</div>' +
-      '<h3>' + esc(s.title) + '</h3>' + (ex ? '<div style="margin-top:10px">' + ex + '</div>' : '') +
+    return '<article class="card ses"><div class="ses-head"><span class="ses-no">第 ' + s.no + ' 节 · ' + md(pdate(s.date)) + '</span>' + (s.focus ? '<span class="tag">' + esc(s.focus) + '</span>' : '') + '</div>' +
+      '<h3>' + esc(s.title) + '</h3>' + (body ? '<div style="margin-top:10px">' + body + '</div>' : '') +
       (s.notes ? '<p class="ses-notes">' + esc(s.notes) + '</p>' : '') + (ph ? '<div class="ses-photos">' + ph + '</div>' : '') + '</article>';
   }
   function renderTraining() {
