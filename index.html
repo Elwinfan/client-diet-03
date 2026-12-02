@@ -821,7 +821,7 @@ var CLIENT = {
 };
 
 /* 版本号：显示在档案页页脚。以后老大说"页面不对"，先问他版本号，就知道他手机上是不是最新页面。改一版就加 1 */
-var APP_VER = '2026.12.02-1';
+var APP_VER = '2026.12.02-2';
 
 /* 教练简介页：档案页页脚的「晋江何教练」点开，在 App 里弹全屏层嵌入它（老大 2026-11-30 定） */
 var COACH_PROFILE = 'https://elwinfan.github.io/coach-resume/';
@@ -1006,6 +1006,7 @@ var LAB = {
 { no: 2, date: '2026-12-05', title: '第二节私教课',
   warmup: [{ name: '泡沫轴放松', dose: '4–6 次 / 边', items: ['小腿', '大腿'] }],     // 热身，可省略；items 是小字补充
   exercises: [{ name: '高脚杯深蹲', dose: '3 × 8', note: '选填' }],                    // 主项；dose 直接写组数次数，每侧、秒数、米数都写在里面
+  conditioning: [{ name: '爬坡机', dose: '5 分钟' }],                                  // 体能，可省略
   notes: '教练备注（选填）', photos: [] }                                                 // photos 填图片路径，没有就留空数组 */
 var SESSIONS = [
   { no: 1, date: '2026-12-02', title: '第一节私教课',
@@ -1023,6 +1024,7 @@ var SESSIONS = [
       { name: '对角线触够单腿硬拉', dose: '3 × 12 每侧' },
       { name: '高跪姿钢线前推（保持）', dose: '3 × 10 秒 每侧' }
     ],
+    conditioning: [{ name: '爬坡机', dose: '5 分钟' }],
     notes: '', photos: [] }
 ];
 
@@ -1897,6 +1899,9 @@ var TRAINING_NOTE = '';
       return exRow(e.name, e.dose || (e.sets + ' × ' + e.reps + (e.weight ? ' @ ' + e.weight : '')), e.note);
     }).join('');
     if (ex) body += (body ? '<p class="ses-part">主项</p>' : '') + '<div>' + ex + '</div>';
+    if (s.conditioning && s.conditioning.length) {
+      body += '<p class="ses-part">体能</p><div>' + s.conditioning.map(function (e) { return exRow(e.name, e.dose, e.note); }).join('') + '</div>';
+    }
     var ph = (s.photos || []).map(function (src) { return '<img src="' + esc(src) + '" alt="' + esc(s.title) + '的训练记录照片" loading="lazy">'; }).join('');
     return '<article class="card ses"><div class="ses-head"><span class="ses-no">第 ' + s.no + ' 节 · ' + md(pdate(s.date)) + '</span>' + (s.focus ? '<span class="tag">' + esc(s.focus) + '</span>' : '') + '</div>' +
       '<h3>' + esc(s.title) + '</h3>' + (body ? '<div style="margin-top:10px">' + body + '</div>' : '') +
