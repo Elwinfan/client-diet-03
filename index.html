@@ -155,6 +155,12 @@
   .chart-card{margin-top:10px;--chart-line:var(--ink-chart-line);--chart-area:var(--ink-chart-area);--chart-grid:var(--ink-chart-grid);--chart-guide:var(--ink-chart-guide);--chart-dot:var(--ink-chart-line);--chart-dot-ring:#FFFFFF;--chart-ink:var(--muted)}
   .chart-card .hero-chart{margin-top:4px}
   .chart-card .hero-chart svg{height:150px}
+  /* 围度折叠块：标题行右边带最新腰围；展开后是表 + 腰围趋势图 */
+  .girth-fold{margin-top:10px}
+  .fold-val{margin-left:auto;font-size:var(--fs-14);font-weight:500;color:var(--muted);white-space:nowrap}
+  .girth-fold .fold-btn .chev{margin-left:8px}
+  .girth-fold .kv{margin-top:2px}
+  .girth-fold .hero-chart{margin-top:8px}
   #training-plan{margin-bottom:10px}
   .plan li{display:flex;justify-content:space-between;gap:var(--sp-3);padding:10px 0;border-top:1px solid var(--border);font-size:var(--fs-15)}
   .plan li:first-child{border-top:0;padding-top:0}
@@ -381,6 +387,8 @@
   .ex small{grid-column:1 / -1;font-size:var(--fs-13);color:var(--muted)}
   .ses-notes{margin-top:10px;font-size:var(--fs-14);color:var(--muted);line-height:1.55}
   .ses-part{margin:14px 0 0;font-size:var(--fs-13);font-weight:700;color:var(--muted);letter-spacing:.06em}
+  .ses-group{margin:14px 0 0;font-size:var(--fs-15);font-weight:700;line-height:1.4}
+  .ses-part + .ses-group{margin-top:2px}
   .ses-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .ses-photos img{width:100%;aspect-ratio:3 / 4;object-fit:cover;border-radius:12px;background:var(--sunken)}
 
@@ -656,9 +664,13 @@
         <ul class="sr" id="rec-list"></ul>
         <div class="metrics" id="rec-metrics" data-od-id="rec-metrics"></div>
 
-        <div class="card chart-card" id="rec-waist" data-od-id="rec-waist">
-          <div class="card-head"><h3>腰围</h3><span class="num" id="waist-latest"></span></div>
-          <div class="hero-chart" id="waist-chart"></div>
+        <!-- 围度：默认收起。腰围跟着「记录」的同步走；其余是教练发来的静态数据 -->
+        <div class="fold chart-card girth-fold" id="rec-waist" data-od-id="rec-waist">
+          <h4 class="fold-h"><button type="button" class="fold-btn" aria-expanded="false" aria-controls="waist-body"><svg class="i" aria-hidden="true"><use href="#i-cal" xlink:href="#i-cal"/></svg><span>围度</span><span class="fold-val num" id="waist-latest"></span><svg class="i chev" aria-hidden="true"><use href="#i-chev-d" xlink:href="#i-chev-d"/></svg></button></h4>
+          <div class="fold-body"><div class="details-clip"><div class="details-body" id="waist-body">
+            <dl class="kv" id="girth-list"></dl>
+            <div class="hero-chart" id="waist-chart"></div>
+          </div></div></div>
         </div>
         <p class="foot-note rec-note" id="rec-note"></p>
 
@@ -821,7 +833,20 @@ var CLIENT = {
 };
 
 /* 版本号：显示在档案页页脚。以后老大说"页面不对"，先问他版本号，就知道他手机上是不是最新页面。改一版就加 1 */
-var APP_VER = '2026.12.02-3';
+var APP_VER = '2026.12.02-4';
+
+/* 围度（静态数据，教练发来的数；腰围不在这里，腰围走「记录」同步）。date 是测量日期。
+   以后量了新的：改 date 和 rows 里的数，再 push */
+var GIRTHS = {
+  date: '2026-12-02',
+  rows: [
+    { name: '胸围', val: '110.4' },
+    { name: '臀围', val: '109.2' },
+    { name: '大臂', val: '左 30.8 · 右 30.9' },
+    { name: '大腿', val: '左 57.7 · 右 57.9' },
+    { name: '小腿', val: '左 41.6 · 右 41.3' }
+  ]
+};
 
 /* 教练简介页：档案页页脚的「晋江何教练」点开，在 App 里弹全屏层嵌入它（老大 2026-11-30 定） */
 var COACH_PROFILE = 'https://elwinfan.github.io/coach-resume/';
@@ -1005,7 +1030,10 @@ var LAB = {
 /* 课卡：教练课后把内容发来，往数组最前面加一条。格式：
 { no: 2, date: '2026-12-05', title: '第二节私教课',
   warmup: [{ name: '泡沫轴放松', dose: '4–6 次 / 边', items: ['小腿', '大腿'] }],     // 热身，可省略；items 是小字补充
-  exercises: [{ name: '高脚杯深蹲', dose: '3 × 8', note: '选填' }],                    // 主项；dose 直接写组数次数，每侧、秒数、米数都写在里面
+  exercises: [                                                                           // 主项。两种写法：
+    { title: '第一组 · 做 3 轮', items: [{ name: '高脚杯深蹲', dose: '12.5kg · 8 个' }] },   // ① 几个动作连着做完算一轮（老大的练法）
+    { name: '平板支撑', dose: '20 秒', note: '选填' }                                   // ② 单个动作。dose 直接写组数次数、每侧、秒数、米数
+  ],
   conditioning: [{ name: '爬坡机', dose: '5 分钟' }],                                  // 体能，可省略
   notes: '教练备注（选填）', photos: [] }                                                 // photos 填图片路径，没有就留空数组 */
 var SESSIONS = [
@@ -1017,12 +1045,16 @@ var SESSIONS = [
       { name: '激活', dose: '5 个呼吸 / 边', items: ['蛋滚式', '四足肘支撑单侧髋伸展', '迷你带蚌式伸展'] }
     ],
     exercises: [
-      { name: '高脚杯深蹲', dose: '3 × 8' },
-      { name: '站姿弹力带前推', dose: '每侧 4 个' },
-      { name: '慢速熊趴', dose: '5 米' },
-      { name: '引体向上（最高处 5 秒停顿）', dose: '3 × 5' },
-      { name: '对角线触够单腿硬拉', dose: '3 × 12 每侧' },
-      { name: '平板支撑', dose: '20 秒' }
+      { title: '第一组 · 做 3 轮', items: [
+        { name: '高脚杯深蹲', dose: '12.5kg · 8 个' },
+        { name: '站姿弹力带前推', dose: '每侧 4 个' },
+        { name: '慢速熊爬', dose: '50cm' }
+      ] },
+      { title: '第二组 · 做 3 轮', items: [
+        { name: '引体向上，最高处停 6 秒', dose: '6 个' },
+        { name: '对角线触够单腿硬拉', dose: '每侧 6 个' },
+        { name: '平板支撑', dose: '20 秒' }
+      ] }
     ],
     conditioning: [{ name: '爬坡机', dose: '5 分钟' }],
     notes: '', photos: [] }
@@ -1156,8 +1188,16 @@ var TRAINING_NOTE = '';
     drawChart($('rec-chart'), records.filter(inRange), 190, function (r) { return jin(r.w); }, '斤', '体重');
     if (ws.length) drawChart($('waist-chart'), ws.filter(inRange), 150, function (r) { return r.waist; }, 'cm', '腰围');
     else $('waist-chart').innerHTML = '<p class="chart-empty">腰围还没量。量一次，点「记录」填进腰围那一栏。</p>';
-    $('waist-latest').textContent = ws.length ? fmt1(ws[ws.length - 1].waist) + ' cm · ' + md(pdate(ws[ws.length - 1].d)) : '待量';
+    $('waist-latest').textContent = ws.length ? fmt1(ws[ws.length - 1].waist) + ' cm' : '待量';
     $('rec-range').hidden = records.length < 2 || dayDiff(pdate(records[records.length - 1].d), pdate(records[0].d)) <= 30;
+  }
+  /* 围度表：腰围一行跟着同步走（谁填的都算），其余是教练发来的静态数据 */
+  function girthHtml() {
+    var lw = latestWaist(), i;
+    var row = function (k, v, s) { return '<div><dt>' + k + '</dt><dd>' + v + (s ? '<small>' + s + '</small>' : '') + '</dd></div>'; };
+    var h = row('腰围', lw ? fmt1(lw.waist) + ' cm' : '待量', lw ? md(pdate(lw.d)) + ' · 在「记录」里填，自动同步' : '在「记录」里填，自动同步');
+    for (i = 0; i < GIRTHS.rows.length; i++) h += row(GIRTHS.rows[i].name, GIRTHS.rows[i].val + ' cm');
+    return h + '<p class="foot-note">胸围、臀围和四肢是 ' + md(pdate(GIRTHS.date)) + ' 测量的，由教练录入。</p>';
   }
 
   /* 今日三餐：默认按日期轮换，点「换一个」记在本机 */
@@ -1350,6 +1390,7 @@ var TRAINING_NOTE = '';
     $('invite-code').textContent = body.code;
     $('role-me').textContent = body.role === 'client' ? '学员' : body.role === 'coach' ? '教练' : '未选身份';
     $('rec-log').innerHTML = logHtml();
+    $('girth-list').innerHTML = girthHtml();
     renderPhotos();
     renderHero('rec');
     $('rec-metrics').innerHTML = metricsHtml();
@@ -1895,10 +1936,11 @@ var TRAINING_NOTE = '';
     if (s.warmup && s.warmup.length) {
       body += '<p class="ses-part">热身</p><div>' + s.warmup.map(function (w) { return exRow(w.name, w.dose, (w.items || []).join(' · ')); }).join('') + '</div>';
     }
-    var ex = (s.exercises || []).map(function (e) {
-      return exRow(e.name, e.dose || (e.sets + ' × ' + e.reps + (e.weight ? ' @ ' + e.weight : '')), e.note);
+    var main = (s.exercises || []).map(function (g) {
+      if (g.items) return '<p class="ses-group">' + esc(g.title) + '</p><div>' + g.items.map(function (e) { return exRow(e.name, e.dose, e.note); }).join('') + '</div>';   // 几个动作连着做完算一轮
+      return exRow(g.name, g.dose || (g.sets + ' × ' + g.reps + (g.weight ? ' @ ' + g.weight : '')), g.note);                                                        // 单个动作
     }).join('');
-    if (ex) body += (body ? '<p class="ses-part">主项</p>' : '') + '<div>' + ex + '</div>';
+    if (main) body += '<p class="ses-part">主项</p>' + ((s.exercises[0] && s.exercises[0].items) ? main : '<div>' + main + '</div>');
     if (s.conditioning && s.conditioning.length) {
       body += '<p class="ses-part">体能</p><div>' + s.conditioning.map(function (e) { return exRow(e.name, e.dose, e.note); }).join('') + '</div>';
     }
@@ -2011,7 +2053,11 @@ var TRAINING_NOTE = '';
     if (open) $('diet-more').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   });
   each(document.querySelectorAll('.fold-btn'), function (b) {
-    b.addEventListener('click', function () { toggleFold(b); });
+    b.addEventListener('click', function () {
+      var wasOpen = b.getAttribute('aria-expanded') === 'true';
+      toggleFold(b);
+      if (!wasOpen && b.getAttribute('aria-controls') === 'waist-body') renderCharts();   // 围度块展开时再画腰围趋势图，收着的时候量不到宽度
+    });
   });
   each(document.querySelectorAll('[data-range]'), function (b) {
     b.addEventListener('click', function () {
